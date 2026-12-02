@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07111f">
+<title>小宝机甲突击队</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;color:#eaf6ff;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;touch-action:none}
+#game{display:block;width:100vw;height:100dvh;background:radial-gradient(ellipse at 50% 20%,#16304a 0,#091625 55%,#050b14 100%)}
+#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 14px 12px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.panel{background:#071827c9;border:1px solid #5ad7ff55;border-radius:12px;padding:8px 11px;box-shadow:0 0 18px #00bfff18;backdrop-filter:blur(5px);font-size:13px}
+.big{font-weight:800;font-size:18px;color:#75e7ff}
+#health{height:7px;width:110px;background:#23394a;border-radius:8px;margin-top:5px;overflow:hidden}
+#health i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#31e6a2,#c9ff67)}
+#weapon{color:#ffdc79;font-weight:700}
+#hint{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;color:#b9d9ed;font-size:12px;text-shadow:0 2px 5px #000}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#020914b8;padding:22px}
+.dialog{max-width:360px;width:100%;background:linear-gradient(145deg,#10283b,#081522);border:1px solid #54d9ff88;border-radius:20px;padding:24px;text-align:center;box-shadow:0 15px 60px #000a}
+h1{font-size:26px;margin:0 0 8px;color:#8cecff}p{color:#c2d7e5;line-height:1.6;font-size:14px}
+button{border:0;border-radius:999px;background:linear-gradient(90deg,#14b8d4,#3987ff);color:white;font-size:17px;font-weight:800;padding:13px 32px;margin-top:10px;box-shadow:0 5px 22px #139ee966}
+.small{font-size:11px;color:#829eaf}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div class="top">
+  <div class="panel">关卡 <span class="big" id="level">1</span><br>击破 <b id="kills">0</b></div>
+  <div class="panel" style="text-align:right">生命值<div id="health"><i id="hpbar"></i></div><div style="margin-top:5px">武器：<span id="weapon">脉冲手枪</span></div></div>
+ </div>
+ <div id="hint">左右滑动切换通道 · 自动射击</div>
+</div>
+<div id="overlay"><div class="dialog"><h1>小宝机甲突击队</h1><p>驾驶战斗装甲，守住三条战线！<br>左右滑动切换通道，自动攻击迎面而来的敌人。<br>收集升级能量，击败关底机甲 Boss。</p><button id="start">开始突击</button><p class="small">竖屏体验更佳 · 点击也可切换通道</p></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,dpr,playing=false,last=0,playerLane=1,hp=100,kills=0,level=1,weapon=0,shots=[],enemies=[],sparks=[],spawn=0,fire=0,bossMade=false,levelKills=0,moveCooldown=0;
+const names=['脉冲手枪','突击步枪','双管散射','重型激光炮'];
+const colors=['#7be8ff','#ffdc69','#ff9b5e','#e68bff'];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function laneX(lane,z=0){let t=clamp(z,0,1),spread=W*(.10+.31*t);return W/2+(lane-1)*spread}
+function yAt(z){return H*.23+z*H*.72}
+function drawRoad(){
+ ctx.fillStyle='#081523';ctx.fillRect(0,0,W,H);
+ // distant skyline
+ for(let i=0;i<22;i++){let x=(i*83+17)%W,hh=25+(i*37)%90;ctx.fillStyle=i%2?'#10283a':'#0d2031';ctx.fillRect(x,H*.22-hh,25,hh);ctx.fillStyle='#1c6680';ctx.fillRect(x+5,H*.22-hh+9,3,3)}
+ // perspective floor
+ let g=ctx.createLinearGradient(0,H*.22,0,H);g.addColorStop(0,'#142e40');g.addColorStop(1,'#07101b');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(W*.43,H*.22);ctx.lineTo(W*.57,H*.22);ctx.lineTo(W*1.12,H);ctx.lineTo(-W*.12,H);ctx.fill();
+ ctx.strokeStyle='#31c9ed55';ctx.lineWidth=2;
+ for(let lane=0;lane<2;lane++){let top=W/2+(lane-.5)*W*.14,bottom=W/2+(lane-.5)*W*.95;ctx.beginPath();ctx.moveTo(top,H*.22);ctx.lineTo(bottom,H);ctx.stroke()}
+ // grid dashes
+ let tm=(performance.now()/650)%1;
+ for(let i=0;i<14;i++){let z=(i/14+tm/14)%1,x1=laneX(0,z),x2=laneX(2,z),y=yAt(z);ctx.strokeStyle=`rgba(61,174,208,${.10+z*.22})`;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke()}
+ // horizon glow
+ let glow=ctx.createRadialGradient(W/2,H*.22,1,W/2,H*.22,W*.45);glow.addColorStop(0,'#38cfff25');glow.addColorStop(1,'#38cfff00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H*.6);
+}
+function polygon(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function drawSoldier(){
+ let x=laneX(playerLane,.98),y=H*.83,s=Math.min(W,H)*.001;
+ // shadow
+ ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(x,y+23,34,10,0,0,Math.PI*2);ctx.fill();
+ // legs and torso
+ polygon([[x-18,y-10],[x-12,y+22],[x-2,y+22],[x+1,y-7]],'#31556a','#76d9ed');
+ polygon([[x+2,y-8],[x+10,y+22],[x+21,y+20],[x+16,y-13]],'#29495e','#76d9ed');
+ polygon([[x-19,y-40],[x-24,y-8],[x+22,y-8],[x+18,y-42]],'#317b91','#a1f2ff');
+ polygon([[x-15,y-48],[x-12,y-67],[x+12,y-67],[x+17,y-47]],'#a9dbe2','#e7ffff');
+ ctx.fillStyle='#092033';ctx.fillRect(x-10,y-60,20,7);
+ // shoulder pads
+ polygon([[x-26,y-39],[x-17,y-51],[x-10,y-39]],'#69d7e8','#d5fbff');polygon([[x+11,y-39],[x+19,y-51],[x+27,y-37]],'#69d7e8','#d5fbff');
+ // gun
+ ctx.save();ctx.translate(x+20,y-35);ctx.rotate(-.12);ctx.fillStyle='#c3d5dc';ctx.fillRect(0,-4,24,8);ctx.fillStyle='#48e4ff';ctx.fillRect(16,-3,9,6);ctx.restore();
+ ctx.shadowBlur=18;ctx.shadowColor='#54eaff';ctx.strokeStyle='#54eaff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y-31,31,47,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;
+}
+function drawEnemy(e){
+ let x=laneX(e.lane,e.z),y=yAt(e.z),s=.32+e.z*.95,sz=(e.type==='boss'?65:e.type==='heavy'?31:22)*s;
+ ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(x,y+sz*.8,sz*.9,sz*.25,0,0,Math.PI*2);ctx.fill();
+ if(e.type==='boss'){
+  polygon([[x-sz,y],[x-sz*.8,y-sz],[x-sz*.45,y-sz*1.35],[x+sz*.45,y-sz*1.35],[x+sz*.8,y-sz],[x+sz,y]],'#75435e','#ff9db7');
+  polygon([[x-sz*.48,y-sz*1.28],[x-sz*.35,y-sz*1.9],[x+sz*.35,y-sz*1.9],[x+sz*.48,y-sz*1.28]],'#a75a70','#ffd0d8');
+  ctx.fillStyle='#ff5c87';ctx.fillRect(x-sz*.35,y-sz*1.65,sz*.7,5);
+  ctx.fillStyle='#ffd5df';ctx.fillRect(x-sz*.12,y-sz*1.61,sz*.24,3);
+  polygon([[x-sz*1.45,y-sz*.35],[x-sz*.9,y-sz*.8],[x-sz*.75,y+sz*.3],[x-sz*1.3,y+sz*.45]],'#8f4e68','#ff9db7');
+  polygon([[x+sz*1.45,y-sz*.35],[x+sz*.9,y-sz*.8],[x+sz*.75,y+sz*.3],[x+sz*1.3,y+sz*.45]],'#8f4e68','#ff9db7');
+  ctx.fillStyle='#ff759a';ctx.fillRect(x-sz*.55,y-sz*2.2,sz*1.1,5);
+  ctx.fillStyle='#ff759a';ctx.fillRect(x-sz*.55,y-sz*2.2,sz*1.1*e.hp/e.max,5);
+ }else{
+  polygon([[x-sz*.65,y],[x-sz*.5,y-sz],[x+sz*.5,y-sz],[x+sz*.65,y]],e.type==='heavy'?'#a85d38':'#9a4e45','#ffc08e');
+  polygon([[x-sz*.4,y-sz],[x-sz*.28,y-sz*1.55],[x+sz*.28,y-sz*1.55],[x+sz*.4,y-sz]],e.type==='heavy'?'#d08a4c':'#cf7760','#ffe0a9');
+  ctx.fillStyle=e.type==='heavy'?'#ffcb64':'#ff7777';ctx.fillRect(x-sz*.2,y-sz*1.35,sz*.4,4);
+  if(e.type==='heavy'){ctx.fillStyle='#d6a36a';ctx.fillRect(x-sz*.95,y-sz*.7,sz*.5,sz*.85);ctx.fillRect(x+sz*.45,y-sz*.7,sz*.5,sz*.85)}
+ }
+ if(e.hp<e.max&&e.type!=='boss'){ctx.fillStyle='#321d22';ctx.fillRect(x-sz*.6,y-sz*1.85,sz*1.2,3);ctx.fillStyle='#ff6e63';ctx.fillRect(x-sz*.6,y-sz*1.85,sz*1.2*e.hp/e.max,3)}
+}
+function drawShot(b){let x=laneX(b.lane,b.z),y=yAt(b.z),r=b.r*(.6+b.z);ctx.save();ctx.shadowBlur=16;ctx.shadowColor=b.color;ctx.fillStyle=b.color;ctx.beginPath();ctx.ellipse(x,y,r*.65,r*1.8,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+function burst(x,y,color){for(let i=0;i<8;i++)sparks.push({x,y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:25,color})}
+function spawnEnemy(){
+ let boss=levelKills>=8&&!bossMade;
+ if(boss){bossMade=true;enemies.push({lane:1,z:.15,type:'boss',hp:35+level*8,max:35+level*8,speed:.00045});return}
+ let type=Math.random()<.18?'heavy':'soldier',lane=Math.floor(Math.random()*3);
+ enemies.push({lane,z:.08,type,hp:type==='heavy'?4+level:2+Math.floor(level/2),max:type==='heavy'?4+level:2+Math.floor(level/2),speed:.00075+level*.000035});
+}
+function setWeapon(n){weapon=clamp(n,0,3);document.getElementById('weapon').textContent=names[weapon]}
+function update(dt){
+ if(!playing)return;
+ spawn-=dt;if(spawn<=0&&!bossMade){spawnEnemy();spawn=levelKills>=8?2400:1100+Math.random()*700}
+ fire-=dt;if(fire<=0){let lanes=weapon>=2?[playerLane-1,playerLane,playerLane+1]:[playerLane];lanes.filter(l=>l>=0&&l<=2).forEach(l=>shots.push({lane:l,z:.88,r:weapon===3?7:weapon===2?5:weapon===1?4:3,color:colors[weapon],damage:weapon===3?3:weapon===2?2:1,speed:.0018}));fire=weapon===1?240:weapon===2?390:weapon===3?520:430}
+ shots.forEach(b=>b.z-=b.speed*dt);shots=shots.filter(b=>b.z>0);
+ enemies.forEach(e=>{e.z+=e.speed*dt;if(e.z>.88&&e.type!=='boss'){if(e.lane===playerLane)hp-=18;e.z=2;burst(laneX(e.lane,.9),H*.8,'#ff705e')}});
+ enemies=enemies.filter(e=>e.z<1.2&&e.hp>0);
+ for(let b of shots){for(let e of enemies){if(b.lane===e.lane&&Math.abs(b.z-e.z)<.07&&e.hp>0){e.hp-=b.damage;b.z=-1;burst(laneX(e.lane,e.z),yAt(e.z),'#7be8ff');if(e.hp<=0){kills++;levelKills++;burst(laneX(e.lane,e.z),yAt(e.z),'#ffb66d');if(Math.random()<.13)setWeapon(weapon+1)}break}}}
+ shots=shots.filter(b=>b.z>0);
+ if(bossMade&&!enemies.some(e=>e.type==='boss')&&levelKills>=9){level++;levelKills=0;bossMade=false;setWeapon(Math.max(weapon,1));hp=Math.min(100,hp+25);spawn=900}
+ if(hp<=0){hp=0;playing=false;showEnd(false)}
+ document.getElementById('hpbar').style.width=hp+'%';document.getElementById('kills').textContent=kills;document.getElementById('level').textContent=level;
+}
+function draw(){
+ drawRoad();
+ // distant lane beacons
+ for(let l=0;l<3;l++){let x=laneX(l,.12);ctx.fillStyle=l===playerLane?'#4beaff':'#36718a';ctx.globalAlpha=l===playerLane?.8:.35;ctx.beginPath();ctx.arc(x,H*.31,3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+ enemies.slice().sort((a,b)=>a.z-b.z).forEach(drawEnemy);shots.forEach(drawShot);drawSoldier();
+ sparks.forEach(s=>{ctx.globalAlpha=s.life/25;ctx.fillStyle=s.color;ctx.fillRect(s.x,s.y,3,3);ctx.globalAlpha=1});
+ if(playing&&bossMade&&enemies.some(e=>e.type==='boss')){ctx.fillStyle='#ffb5c7';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('WARNING · 巨型机甲来袭',W/2,H*.17)}
+}
+function loop(t){let dt=Math.min(40,t-last||16);last=t;update(dt);draw();sparks.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.life--});sparks=sparks.filter(s=>s.life>0);requestAnimationFrame(loop)}
+function move(dir){if(!playing)return;playerLane=clamp(playerLane+dir,0,2)}
+let sx=0,sy=0;canvas.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:false});canvas.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>22)move(dx>0?1:-1);else if(Math.abs(dy)<25)move(e.changedTouches[0].clientX>W/2?1:-1)},{passive:false});
+canvas.addEventListener('click',e=>move(e.clientX>W/2?1:-1));
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1)});
+function showEnd(win){document.querySelector('.dialog').innerHTML=`<h1>${win?'关卡完成！':'任务结束'}</h1><p>本次击破敌人：${kills}<br>到达关卡：${level}</p><button id="restart">再来一次</button><p class="small">小宝机甲突击队</p>`;document.getElementById('overlay').style.display='flex';document.getElementById('restart').onclick=startGame}
+function startGame(){playerLane=1;hp=100;kills=0;level=1;levelKills=0;bossMade=false;shots=[];enemies=[];sparks=[];spawn=500;fire=0;setWeapon(0);playing=true;document.getElementById('overlay').style.display='none'}
+document.getElementById('start').onclick=startGame;
+requestAnimationFrame(loop);
+})();
+</script></body></html>
