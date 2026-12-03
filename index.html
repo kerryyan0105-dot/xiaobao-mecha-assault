@@ -63,7 +63,7 @@ h1{margin:0;color:#fff;font-size:clamp(30px,8vw,43px);line-height:1.05;letter-sp
     <div class="eyebrow">TACTICAL MECHA DIVISION</div>
     <h1 id="screenTitle">机甲军团<br>出击！</h1>
     <p class="subtitle" id="screenDesc">集结你的机甲小队，穿越强化之门，击退敌方军团。一路扩编，迎战巨型首领！</p>
-    <div class="hero"><img id="heroEnemy" alt=""><img id="heroPlayer" alt=""><img id="heroEnemy2" alt=""></div>
+    <div class="hero"><div class="heroUnit red"></div><div class="heroUnit blue"></div><div class="heroUnit red"></div></div>
     <div class="features"><span>✦ 射击强化数字门</span><span>✦ 收编机甲队友</span><span>✦ 挑战巨型 Boss</span></div>
     <button class="mainbtn" id="start">开始任务</button>
     <div class="panel-foot">DRAG TO MOVE · AUTO FIRE · BUILD YOUR SQUAD</div>
@@ -76,7 +76,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const img=new Image();img.src='assets/robots-top.png';
 const SPR={blue:{x:0,y:156,w:148,h:154},green:{x:0,y:0,w:148,h:154},red:{x:300,y:156,w:148,h:154},yellow:{x:300,y:0,w:148,h:154}};
-$('heroPlayer').src=img.src;$('heroEnemy').src=img.src;$('heroEnemy2').src=img.src;
+
 let W=0,H=0,DPR=1,roadTop=0,roadBottom=0,playing=false,paused=false,mode='title';
 let t=0,playerX=0,troops=6,kills=0,level=1,hp=3,energy=0,score=0,rapidUntil=0;
 let gates=[],enemies=[],bullets=[],particles=[],sparks=[],stars=[],props=[];
@@ -162,8 +162,7 @@ $('start').addEventListener('click',()=>{if(mode==='pause'){paused=false;mode='p
 $('pause').addEventListener('click',togglePause);
 $('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♫':'♪';toast(soundOn?'音效开启':'音效关闭')});
 $('rapid').addEventListener('click',()=>{if(energy>=100&&playing&&!paused){energy=0;rapidUntil=t+5;toast('能量爆发！火力提升');playTone(980,.25,'sawtooth');for(let i=0;i<22;i++)burst(W*.5+(Math.random()-.5)*W*.6,H*.75+Math.random()*90,'#ffe16a',2)}else if(playing)toast('能量尚未充满')});
-img.onload=()=>{ $('heroPlayer').style.opacity='1'; $('heroEnemy').style.opacity='1';$('heroEnemy2').style.opacity='1';};
-$('heroPlayer').style.objectPosition='center';$('heroEnemy').style.filter='hue-rotate(110deg)';$('heroEnemy2').style.filter='hue-rotate(180deg)';
+
 updateHud();
 })();
 </script>
