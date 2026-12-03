@@ -1,0 +1,7 @@
+Robot Pack spritesheet
+Source: Kenney, https://kenney.nl/assets/robot-pack
+License: Creative Commons Zero (CC0 1.0)
+The included robot spritesheet is used under CC0. Credit is appreciated but not required.
+Original asset pack license text:
+You may use these graphics in personal and commercial projects.
+Credit (Kenney or www.kenney.nl) would be nice but is not mandatory.
