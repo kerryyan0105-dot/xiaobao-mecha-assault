@@ -10,8 +10,13 @@ const load = async ({ coreURL: inputCoreURL, wasmURL: inputWasmURL, workerURL: i
     importScripts(coreURL);
   } catch {
     if (!coreURL || coreURL === CORE_URL) coreURL = CORE_URL.replace("/umd/", "/esm/");
-    self.createFFmpegCore = (await import(coreURL)).default;
-    if (!self.createFFmpegCore) throw ERROR_IMPORT_FAILURE;
+    try {
+      const coreModule = await import(coreURL);
+      self.createFFmpegCore = coreModule.default;
+      if (!self.createFFmpegCore) throw ERROR_IMPORT_FAILURE;
+    } catch (importError) {
+      throw new Error(`FFmpeg core import failed from ${coreURL}: ${String(importError)}`);
+    }
   }
   const wasmURL = inputWasmURL || coreURL.replace(/.js$/g, ".wasm");
   const workerURL = inputWorkerURL || coreURL.replace(/.js$/g, ".worker.js");
