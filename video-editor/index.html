@@ -59,7 +59,7 @@ $('file').addEventListener('change',e=>{
 $('load').addEventListener('click',async()=>{
  $('load').disabled=true;say('正在加载 FFmpeg 核心文件，请保持页面打开……');
  try{
-  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
   ffmpeg.on('log',({message})=>{if(message.includes('Error'))say(message.slice(-220))});
   await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm'),classWorkerURL:new URL('./ffmpeg-worker/worker.js',window.location.href).href});
   loaded=true;$('cut').disabled=!file;say('剪辑引擎已就绪。选择片段并开始剪切。');$('load').textContent='✓ 引擎已加载';
