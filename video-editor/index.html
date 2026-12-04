@@ -43,7 +43,6 @@ footer{color:#8297b1;font-size:11px;line-height:1.7;margin:18px 3px}.privacy{col
 </main>
 <script type="module">
 import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js';
-import { toBlobURL } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js';
 const $=id=>document.getElementById(id);
 const ffmpeg=new FFmpeg();let loaded=false,file=null,sourceURL='',outputURL='';
 const say=t=>$('status').textContent=t;
@@ -61,7 +60,7 @@ $('load').addEventListener('click',async()=>{
  try{
   const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
   ffmpeg.on('log',({message})=>{if(message.includes('Error'))say(message.slice(-220))});
-  await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm'),classWorkerURL:new URL('./ffmpeg-worker/worker.js',window.location.href).href});
+  await ffmpeg.load({coreURL:base+'/ffmpeg-core.js',wasmURL:base+'/ffmpeg-core.wasm',classWorkerURL:new URL('./ffmpeg-worker/worker.js',window.location.href).href});
   loaded=true;$('cut').disabled=!file;say('剪辑引擎已就绪。选择片段并开始剪切。');$('load').textContent='✓ 引擎已加载';
  }catch(err){say('引擎加载失败：'+(err?.message||err)+'。请检查网络连接，或稍后刷新页面重试。');$('load').disabled=false}
 });
