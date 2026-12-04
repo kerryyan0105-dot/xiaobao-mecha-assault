@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>轻剪 · FFmpeg 视频剪辑</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#152238;--line:#2b405d;--muted:#9aacc4;--cyan:#63e6d0;--white:#edf5ff;--orange:#ffbd72}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#203d58 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(960px,100%);margin:auto;padding:28px 18px 48px}.top{display:flex;align-items:center;gap:13px;margin-bottom:24px}.mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#75f2dc,#218d9a);display:grid;place-items:center;color:#082b37;font-size:22px;font-weight:900;box-shadow:0 8px 25px #38d7c333}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:800}.top h1{font-size:24px;margin:1px 0 0}.tag{margin-left:auto;border:1px solid #3d6d70;border-radius:99px;padding:5px 10px;color:var(--cyan);font-size:11px}
+.intro{color:#c1d0e3;margin:0 0 18px}.card{background:linear-gradient(145deg,#192b43,#121e31);border:1px solid var(--line);border-radius:19px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0002}.card h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:9px}.num{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#234d5a;color:var(--cyan);font-size:12px}
+.drop{border:1.5px dashed #55718e;border-radius:14px;min-height:118px;display:grid;place-items:center;text-align:center;padding:18px;background:#101c2d;cursor:pointer}.drop strong{display:block;font-size:15px}.drop small{color:var(--muted)}input[type=file]{display:none}
+video{width:100%;max-height:440px;background:#05090f;border-radius:12px;display:block;margin-top:14px}.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:9px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:#b7c8dc;font-size:12px;margin-bottom:6px}.field input{width:100%;background:#0b1727;border:1px solid #405875;border-radius:10px;color:#fff;padding:12px;font:inherit}.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:11px;padding:12px 16px;background:#2a425d;color:#eaf5ff;font:700 14px system-ui;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#7cf1dc,#37bcae);color:#062a34}.btn:disabled{opacity:.45;cursor:not-allowed}.status{margin-top:12px;padding:12px 14px;border-radius:11px;background:#0d1929;border:1px solid #2b405d;color:#c5d4e5;font-size:13px;min-height:46px}.bar{height:7px;background:#25364c;border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;width:0;height:100%;background:linear-gradient(90deg,#48bcae,#a2f5df);transition:width .2s}.output{display:none}.download{display:inline-block;color:#082a32;background:var(--cyan);padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:12px}
+footer{color:#8297b1;font-size:11px;line-height:1.7;margin:18px 3px}.privacy{color:#a5c8c2}
+@media(max-width:560px){main{padding:20px 13px 34px}.card{padding:15px}.top h1{font-size:21px}.tag{font-size:10px}.grid{gap:9px}.btn{flex:1}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="mark">剪</div><div><div class="eyebrow">LOCAL VIDEO STUDIO</div><h1>轻剪 · FFmpeg 视频剪辑</h1></div><span class="tag">浏览器本地处理</span></header>
+<p class="intro">先从一段视频开始。选取片段、剪切、导出 MP4；素材留在你的设备上。</p>
+<section class="card">
+<h2><span class="num">01</span> 导入视频</h2>
+<label class="drop" for="file"><span><strong>点击选择视频文件</strong><small>MP4 · MOV · WebM · MKV 等常见格式</small></span></label>
+<input id="file" type="file" accept="video/*,.mkv,.avi,.mov,.webm">
+<div id="fileMeta" class="meta"></div><video id="source" controls playsinline hidden></video>
+</section>
+<section class="card">
+<h2><span class="num">02</span> 选择剪辑区间</h2>
+<div class="grid">
+<div class="field"><label for="start">开始时间（秒）</label><input id="start" type="number" min="0" step="0.1" value="0"></div>
+<div class="field"><label for="end">结束时间（秒）</label><input id="end" type="number" min="0" step="0.1" value="0"></div>
+</div>
+<p class="hint">可输入小数秒。结束时间必须大于开始时间；先导入视频，系统会自动填入总时长。</p>
+</section>
+<section class="card">
+<h2><span class="num">03</span> 剪切并导出</h2>
+<div class="actions"><button id="load" class="btn" disabled>① 加载剪辑引擎</button><button id="cut" class="btn primary" disabled>② 开始剪切</button></div>
+<div class="status" id="status" role="status">请先导入视频。首次加载 FFmpeg 引擎约需下载 30 MB，之后浏览器可能会缓存。</div>
+<div class="bar"><i id="progress"></i></div>
+<div class="output" id="output"><video id="result" controls playsinline></video><a id="download" class="download" download="qingjian-cut.mp4">下载剪辑后的 MP4</a></div>
+</section>
+<footer><span class="privacy">隐私说明：</span>视频文件只在当前浏览器内读取和处理，不会上传到本网站。剪辑采用重新编码，速度取决于设备性能和视频长度。建议先用短视频测试。FFmpeg.wasm 由 CDN 加载，需要联网；大型视频可能受到浏览器内存限制。<br>本工具使用开源 FFmpeg.wasm 项目，非 FFmpeg 官方产品。</footer>
+</main>
+<script type="module">
+import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js';
+import { toBlobURL } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js';
+const $=id=>document.getElementById(id);
+const ffmpeg=new FFmpeg();let loaded=false,file=null,sourceURL='',outputURL='';
+const say=t=>$('status').textContent=t;
+const fmt=n=>{if(!Number.isFinite(n))return '—';return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};
+$('file').addEventListener('change',e=>{
+ file=e.target.files?.[0]||null;if(!file)return;
+ if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=URL.createObjectURL(file);
+ $('source').src=sourceURL;$('source').hidden=false;
+ $('fileMeta').textContent=file.name+' · '+(file.size/1024/1024).toFixed(1)+' MB';
+ $('source').onloadedmetadata=()=>{$('start').value='0';$('end').value=Number.isFinite($('source').duration)?$('source').duration.toFixed(1):'0';$('cut').disabled=!loaded;say('视频已就绪。设置起止时间后即可剪切。')};
+ $('load').disabled=false;$('output').style.display='none';$('cut').disabled=true;
+});
+$('load').addEventListener('click',async()=>{
+ $('load').disabled=true;say('正在加载 FFmpeg 核心文件，请保持页面打开……');
+ try{
+  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+  ffmpeg.on('log',({message})=>{if(message.includes('Error'))say(message.slice(-220))});
+  await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+  loaded=true;$('cut').disabled=!file;say('剪辑引擎已就绪。选择片段并开始剪切。');$('load').textContent='✓ 引擎已加载';
+ }catch(err){say('引擎加载失败：'+(err?.message||err)+'。请检查网络后刷新页面重试。');$('load').disabled=false}
+});
+$('cut').addEventListener('click',async()=>{
+ if(!file||!loaded)return;
+ const start=Number($('start').value),end=Number($('end').value),duration=$('source').duration;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>duration+0.05){say('时间范围不正确：请确认开始时间小于结束时间，且不超过视频总时长。');return}
+ $('cut').disabled=true;$('load').disabled=true;$('progress').style.width='8%';say('正在准备视频文件……');
+ const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
+ try{
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  await ffmpeg.writeFile('source.'+ext,bytes);$('progress').style.width='20%';say('正在剪切并重新编码，请耐心等待……');
+  const out='qingjian-output.mp4';
+  const seconds=(end-start).toFixed(3);
+  await ffmpeg.exec(['-ss',String(start),'-i','source.'+ext,'-t',seconds,'-map','0:v:0','-map','0:a?','-c:v','libx264','-preset','ultrafast','-crf','23','-c:a','aac','-b:a','128k','-movflags','+faststart',out]);
+  $('progress').style.width='90%';const data=await ffmpeg.readFile(out);
+  if(outputURL)URL.revokeObjectURL(outputURL);
+  outputURL=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));
+  $('result').src=outputURL;$('download').href=outputURL;
+  $('download').download=(file.name.replace(/\.[^.]+$/,'')||'video')+'-cut.mp4';
+  $('output').style.display='block';$('progress').style.width='100%';say('完成！剪辑片段 '+fmt(start)+' — '+fmt(end)+' 已生成，可以预览或下载。');
+ }catch(err){say('剪切失败：'+(err?.message||err)+'。可尝试较短片段或较小文件。');$('progress').style.width='0%'}
+ finally{$('cut').disabled=!file;$('load').disabled=true}
+});
+</script></body></html>
