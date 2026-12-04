@@ -1,88 +1,58 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827"><title>轻剪 · FFmpeg 视频剪辑</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827">
+<title>轻剪 · 家庭视频工作室</title>
 <style>
-:root{color-scheme:dark;--bg:#0c1422;--panel:#152238;--line:#2b405d;--muted:#9aacc4;--cyan:#63e6d0;--white:#edf5ff;--orange:#ffbd72}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#203d58 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{width:min(960px,100%);margin:auto;padding:28px 18px 48px}.top{display:flex;align-items:center;gap:13px;margin-bottom:24px}.mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#75f2dc,#218d9a);display:grid;place-items:center;color:#082b37;font-size:22px;font-weight:900;box-shadow:0 8px 25px #38d7c333}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:800}.top h1{font-size:24px;margin:1px 0 0}.tag{margin-left:auto;border:1px solid #3d6d70;border-radius:99px;padding:5px 10px;color:var(--cyan);font-size:11px}
-.intro{color:#c1d0e3;margin:0 0 18px}.card{background:linear-gradient(145deg,#192b43,#121e31);border:1px solid var(--line);border-radius:19px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0002}.card h2{font-size:15px;margin:0 0 14px;display:flex;align-items:center;gap:9px}.num{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#234d5a;color:var(--cyan);font-size:12px}
-.drop{border:1.5px dashed #55718e;border-radius:14px;min-height:118px;display:grid;place-items:center;text-align:center;padding:18px;background:#101c2d;cursor:pointer}.drop strong{display:block;font-size:15px}.drop small{color:var(--muted)}input[type=file]{display:none}
-video{width:100%;max-height:440px;background:#05090f;border-radius:12px;display:block;margin-top:14px}.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:9px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:#b7c8dc;font-size:12px;margin-bottom:6px}.field input{width:100%;background:#0b1727;border:1px solid #405875;border-radius:10px;color:#fff;padding:12px;font:inherit}.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
-.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:11px;padding:12px 16px;background:#2a425d;color:#eaf5ff;font:700 14px system-ui;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#7cf1dc,#37bcae);color:#062a34}.btn:disabled{opacity:.45;cursor:not-allowed}.status{margin-top:12px;padding:12px 14px;border-radius:11px;background:#0d1929;border:1px solid #2b405d;color:#c5d4e5;font-size:13px;min-height:46px}.bar{height:7px;background:#25364c;border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;width:0;height:100%;background:linear-gradient(90deg,#48bcae,#a2f5df);transition:width .2s}.output{display:none}.download{display:inline-block;color:#082a32;background:var(--cyan);padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:12px}
-footer{color:#8297b1;font-size:11px;line-height:1.7;margin:18px 3px}.privacy{color:#a5c8c2}
-@media(max-width:560px){main{padding:20px 13px 34px}.card{padding:15px}.top h1{font-size:21px}.tag{font-size:10px}.grid{gap:9px}.btn{flex:1}}
-</style>
-</head>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#152238;--line:#2b405d;--muted:#9aacc4;--cyan:#63e6d0;--white:#edf5ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#203d58 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{width:min(980px,100%);margin:auto;padding:22px 14px 44px}.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#75f2dc,#218d9a);display:grid;place-items:center;color:#082b37;font-size:22px;font-weight:900}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:800}.top h1{font-size:22px;margin:1px 0}.tag{margin-left:auto;border:1px solid #3d6d70;border-radius:99px;padding:5px 9px;color:var(--cyan);font-size:10px}.intro{color:#c1d0e3;margin:0 0 15px}.tabs{display:flex;gap:8px;margin:14px 0}.tab{flex:1;border:1px solid var(--line);border-radius:11px;padding:11px;background:#132238;color:#c9d9ec;font-weight:700}.tab.active{background:#214b55;border-color:#4b9e96;color:#a8fff0}.card{background:linear-gradient(145deg,#192b43,#121e31);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 12px 35px #0002}.card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:9px}.num{display:grid;place-items:center;width:23px;height:23px;border-radius:8px;background:#234d5a;color:var(--cyan);font-size:12px}.drop{border:1.5px dashed #55718e;border-radius:13px;min-height:95px;display:grid;place-items:center;text-align:center;padding:15px;background:#101c2d;cursor:pointer}.drop strong{display:block}.drop small,.hint{color:var(--muted);font-size:12px}input[type=file]{display:none}video{width:100%;max-height:360px;background:#05090f;border-radius:11px;display:block;margin-top:12px}.meta{color:var(--muted);font-size:12px;margin-top:8px}.field label{display:block;color:#b7c8dc;font-size:12px;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;background:#0b1727;border:1px solid #405875;border-radius:9px;color:#fff;padding:10px;font:inherit}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.btn{border:0;border-radius:10px;padding:11px 13px;background:#2a425d;color:#eaf5ff;font:700 13px system-ui;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#7cf1dc,#37bcae);color:#062a34}.btn:disabled{opacity:.4}.btn.small{padding:7px 10px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1}.clip{background:#0d1929;border:1px solid #2b405d;border-radius:12px;padding:11px;margin:9px 0}.cliphead{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;font-weight:700}.clip .grid{margin-top:9px}.clip video{max-height:130px}.status{margin-top:11px;padding:11px 13px;border-radius:10px;background:#0d1929;border:1px solid #2b405d;color:#c5d4e5;font-size:13px;min-height:43px}.bar{height:7px;background:#25364c;border-radius:99px;overflow:hidden;margin-top:9px}.bar i{display:block;width:0;height:100%;background:linear-gradient(90deg,#48bcae,#a2f5df);transition:width .2s}.output{display:none}.download{display:inline-block;color:#082a32;background:var(--cyan);padding:11px 15px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:10px}.hidden{display:none!important}.template{border:1px solid #3b5872;background:#102036;border-radius:12px;padding:12px;margin:8px 0}.template strong{display:block}.template small{color:var(--muted)}footer{color:#8297b1;font-size:11px;line-height:1.7;margin:17px 3px}.check{display:flex;align-items:center;gap:8px;font-size:13px;color:#c8d7e8;margin:9px 0}.check input{accent-color:#63e6d0}
+@media(max-width:560px){.top h1{font-size:20px}.tag{font-size:9px}.card{padding:13px}.btn{padding:10px}.grid3{gap:6px}}
+</style></head>
 <body><main>
-<header class="top"><div class="mark">剪</div><div><div class="eyebrow">LOCAL VIDEO STUDIO</div><h1>轻剪 · FFmpeg 视频剪辑</h1></div><span class="tag">浏览器本地处理</span></header>
-<p class="intro">先从一段视频开始。选取片段、剪切、导出 MP4；素材留在你的设备上。</p>
-<section class="card">
-<h2><span class="num">01</span> 导入视频</h2>
-<label class="drop" for="file"><span><strong>点击选择视频文件</strong><small>MP4 · MOV · WebM · MKV 等常见格式</small></span></label>
-<input id="file" type="file" accept="video/*,.mkv,.avi,.mov,.webm">
-<div id="fileMeta" class="meta"></div><video id="source" controls playsinline hidden></video>
-</section>
-<section class="card">
-<h2><span class="num">02</span> 选择剪辑区间</h2>
-<div class="grid">
-<div class="field"><label for="start">开始时间（秒）</label><input id="start" type="number" min="0" step="0.1" value="0"></div>
-<div class="field"><label for="end">结束时间（秒）</label><input id="end" type="number" min="0" step="0.1" value="0"></div>
+<header class="top"><div class="mark">剪</div><div><div class="eyebrow">FAMILY VIDEO STUDIO</div><h1>轻剪 · 家庭视频工作室</h1></div><span class="tag">本地处理</span></header>
+<p class="intro">把旅行片段和小宝的故事，轻松编成一段完整视频。素材只在当前浏览器处理。</p>
+<div class="tabs"><button class="tab active" id="tabFree">自由剪辑</button><button class="tab" id="tabAuto">自动成片</button></div>
+<section id="freePanel">
+<div class="card"><h2><span class="num">01</span> 导入多段视频</h2><label class="drop" for="videos"><span><strong>点击选择一段或多段视频</strong><small>支持 MP4、MOV、WebM 等；可继续追加素材</small></span></label><input id="videos" type="file" accept="video/*,.mkv,.avi,.mov,.webm" multiple><div id="clipList"></div><div class="meta" id="clipMeta">尚未添加素材</div></div>
+<div class="card"><h2><span class="num">02</span> 成片设置</h2>
+<div class="grid"><div class="field"><label for="ratio">视频画幅</label><select id="ratio"><option value="landscape">横屏 16:9</option><option value="portrait">竖屏 9:16</option><option value="square">正方形 1:1</option></select></div><div class="field"><label for="resolution">输出清晰度</label><select id="resolution"><option value="720">高清 720p（推荐）</option><option value="1080">全高清 1080p</option><option value="540">省空间 540p</option></select></div></div>
+<div class="field" style="margin-top:11px"><label for="titleText">片头标题（可留空）</label><input id="titleText" maxlength="40" placeholder="例如：我们的夏日旅行"></div>
+<div class="field" style="margin-top:11px"><label for="subText">字幕/旁白文字（可选，实验功能）</label><textarea id="subText" rows="2" maxlength="240" placeholder="写下一段想留在视频里的话。若当前 FFmpeg 核心不支持字幕滤镜，会提示并继续导出无字幕版本。"></textarea></div>
 </div>
-<p class="hint">可输入小数秒。结束时间必须大于开始时间；先导入视频，系统会自动填入总时长。</p>
+<div class="card"><h2><span class="num">03</span> 背景音乐</h2><label class="drop" for="music"><span><strong>选择背景音乐（可选）</strong><small>MP3、M4A、WAV 等音频</small></span></label><input id="music" type="file" accept="audio/*"><div id="musicMeta" class="meta">未选择音乐</div><div class="grid" style="margin-top:10px"><div class="field"><label for="volume">音乐音量 <span id="volumeLabel">25%</span></label><input id="volume" type="range" min="0" max="100" value="25"></div><div class="field"><label for="originalAudio">原视频声音</label><select id="originalAudio"><option value="keep">保留并混合</option><option value="mute">静音原声</option></select></div></div></div>
+<div class="card"><h2><span class="num">04</span> 生成视频</h2><div class="actions"><button id="load" class="btn">① 加载剪辑引擎</button><button id="render" class="btn primary" disabled>② 合成并导出</button></div><div class="status" id="status" role="status">先添加视频素材。首次加载引擎需联网下载约 30 MB 文件。</div><div class="bar"><i id="progress"></i></div><div class="output" id="output"><video id="result" controls playsinline></video><a id="download" class="download" download="family-film.mp4">下载成片 MP4</a></div></div>
 </section>
-<section class="card">
-<h2><span class="num">03</span> 剪切并导出</h2>
-<div class="actions"><button id="load" class="btn" disabled>① 加载剪辑引擎</button><button id="cut" class="btn primary" disabled>② 开始剪切</button></div>
-<div class="status" id="status" role="status">请先导入视频。首次加载 FFmpeg 引擎约需下载 30 MB，之后浏览器可能会缓存。</div>
-<div class="bar"><i id="progress"></i></div>
-<div class="output" id="output"><video id="result" controls playsinline></video><a id="download" class="download" download="qingjian-cut.mp4">下载剪辑后的 MP4</a></div>
+<section id="autoPanel" class="hidden">
+<div class="card"><h2><span class="num">01</span> 选择成片主题</h2><div class="template"><strong>旅行记录</strong><small>适合景点、风景、家庭合影；按素材顺序串联，配标题与背景音乐。</small><button class="btn small" data-template="travel" style="margin-top:9px">使用旅行模板</button></div><div class="template"><strong>小宝故事</strong><small>适合日常片段、成长记录、亲子活动；用温暖标题串起视频。</small><button class="btn small" data-template="story" style="margin-top:9px">使用故事模板</button></div><p class="hint">自动成片会按你添加素材的顺序合并，不会自动识别画面内容或判断精彩瞬间。</p></div>
+<div class="card"><h2><span class="num">02</span> 自动成片设置</h2><div class="field"><label for="autoTitle">成片标题</label><input id="autoTitle" maxlength="40" value="我们的美好时光"></div><div class="grid" style="margin-top:10px"><div class="field"><label for="autoRatio">画幅</label><select id="autoRatio"><option value="landscape">横屏 16:9</option><option value="portrait">竖屏 9:16</option><option value="square">正方形 1:1</option></select></div><div class="field"><label for="autoRes">清晰度</label><select id="autoRes"><option value="720">高清 720p</option><option value="1080">全高清 1080p</option><option value="540">省空间 540p</option></select></div></div><p class="hint">素材仍在“自由剪辑”页添加；模板会自动填入标题和推荐画幅，你可以再调整。</p><button class="btn primary" id="goImport" style="width:100%;margin-top:12px">去添加视频并生成</button></div>
 </section>
-<footer><span class="privacy">隐私说明：</span>视频文件只在当前浏览器内读取和处理，不会上传到本网站。剪辑采用重新编码，速度取决于设备性能和视频长度。建议先用短视频测试。FFmpeg.wasm 由 CDN 加载，需要联网；大型视频可能受到浏览器内存限制。<br>本工具使用开源 FFmpeg.wasm 项目，非 FFmpeg 官方产品。</footer>
+<footer><b style="color:#a5c8c2">隐私说明：</b>视频和音乐在当前浏览器本地处理，不会上传到本网站。建议先用短视频测试；长视频或高分辨率素材可能受手机内存和性能限制。第一版自动成片按素材顺序拼接，不含 AI 画面识别。字幕依赖 FFmpeg 核心的字幕滤镜支持，若不支持会给出提示。<br>本工具使用开源 FFmpeg.wasm，非 FFmpeg 官方产品。</footer>
 </main>
 <script type="module">
 import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js';
-const $=id=>document.getElementById(id);
-const ffmpeg=new FFmpeg();let loaded=false,file=null,sourceURL='',outputURL='';
-const say=t=>$('status').textContent=t;
-const fmt=n=>{if(!Number.isFinite(n))return '—';return Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')};
-$('file').addEventListener('change',e=>{
- file=e.target.files?.[0]||null;if(!file)return;
- if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=URL.createObjectURL(file);
- $('source').src=sourceURL;$('source').hidden=false;
- $('fileMeta').textContent=file.name+' · '+(file.size/1024/1024).toFixed(1)+' MB';
- $('source').onloadedmetadata=()=>{$('start').value='0';$('end').value=Number.isFinite($('source').duration)?$('source').duration.toFixed(1):'0';$('cut').disabled=!loaded;say('视频已就绪。设置起止时间后即可剪切。')};
- $('load').disabled=false;$('output').style.display='none';$('cut').disabled=true;
-});
-$('load').addEventListener('click',async()=>{
- $('load').disabled=true;say('正在加载 FFmpeg 核心文件，请保持页面打开……');
- try{
-  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
-  ffmpeg.on('log',({message})=>{if(message.includes('Error'))say(message.slice(-220))});
-  await ffmpeg.load({coreURL:base+'/ffmpeg-core.js',wasmURL:base+'/ffmpeg-core.wasm',classWorkerURL:new URL('./ffmpeg-worker/worker.js',window.location.href).href});
-  loaded=true;$('cut').disabled=!file;say('剪辑引擎已就绪。选择片段并开始剪切。');$('load').textContent='✓ 引擎已加载';
- }catch(err){say('引擎加载失败：'+(err?.message||err)+'。请检查网络连接，或稍后刷新页面重试。');$('load').disabled=false}
-});
-$('cut').addEventListener('click',async()=>{
- if(!file||!loaded)return;
- const start=Number($('start').value),end=Number($('end').value),duration=$('source').duration;
- if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>duration+0.05){say('时间范围不正确：请确认开始时间小于结束时间，且不超过视频总时长。');return}
- $('cut').disabled=true;$('load').disabled=true;$('progress').style.width='8%';say('正在准备视频文件……');
- const ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
- try{
-  const bytes=new Uint8Array(await file.arrayBuffer());
-  await ffmpeg.writeFile('source.'+ext,bytes);$('progress').style.width='20%';say('正在剪切并重新编码，请耐心等待……');
-  const out='qingjian-output.mp4';
-  const seconds=(end-start).toFixed(3);
-  await ffmpeg.exec(['-ss',String(start),'-i','source.'+ext,'-t',seconds,'-map','0:v:0','-map','0:a?','-c:v','libx264','-preset','ultrafast','-crf','23','-c:a','aac','-b:a','128k','-movflags','+faststart',out]);
-  $('progress').style.width='90%';const data=await ffmpeg.readFile(out);
-  if(outputURL)URL.revokeObjectURL(outputURL);
-  outputURL=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));
-  $('result').src=outputURL;$('download').href=outputURL;
-  $('download').download=(file.name.replace(/\.[^.]+$/,'')||'video')+'-cut.mp4';
-  $('output').style.display='block';$('progress').style.width='100%';say('完成！剪辑片段 '+fmt(start)+' — '+fmt(end)+' 已生成，可以预览或下载。');
- }catch(err){say('剪切失败：'+(err?.message||err)+'。可尝试较短片段或较小文件。');$('progress').style.width='0%'}
- finally{$('cut').disabled=!file;$('load').disabled=true}
-});
+const $=id=>document.getElementById(id);const ffmpeg=new FFmpeg();let loaded=false,clips=[],musicFile=null,outURL='';
+const say=t=>$('status').textContent=t;const progress=n=>$('progress').style.width=n+'%';
+const safeName=(s,i)=>'clip_'+i+'.'+((s.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4');
+function showClips(){const box=$('clipList');box.innerHTML='';clips.forEach((c,i)=>{const d=document.createElement('div');d.className='clip';d.innerHTML='<div class="cliphead"><span></span><span></span></div><div class="grid"><div class="field"><label>保留开始（秒）</label><input type="number" min="0" step=".1" value="0" data-start="'+i+'"></div><div class="field"><label>保留结束（秒）</label><input type="number" min=".1" step=".1" value="'+(c.duration?c.duration.toFixed(1):'0')+'" data-end="'+i+'"></div></div><div class="actions" style="margin-top:8px"><button class="btn small" data-up="'+i+'">上移</button><button class="btn small" data-down="'+i+'">下移</button><button class="btn small" data-remove="'+i+'">移除</button></div>';d.querySelector('.cliphead span:first-child').textContent=(i+1)+'. '+c.file.name;d.querySelector('.cliphead span:last-child').textContent=c.duration?Math.round(c.duration)+' 秒':(c.file.size/1048576).toFixed(1)+' MB';box.appendChild(d)});$('clipMeta').textContent=clips.length+' 段素材 · 可调整顺序与每段保留区间';$('render').disabled=!loaded||!clips.length}
+$('clipList').addEventListener('change',e=>{if(e.target.dataset.start!==undefined)clips[+e.target.dataset.start].start=Number(e.target.value);if(e.target.dataset.end!==undefined)clips[+e.target.dataset.end].end=Number(e.target.value)});
+$('clipList').addEventListener('click',e=>{const t=e.target;if(t.dataset.remove!==undefined)clips.splice(+t.dataset.remove,1);if(t.dataset.up!==undefined){let i=+t.dataset.up;if(i>0)[clips[i-1],clips[i]]=[clips[i],clips[i-1]]}if(t.dataset.down!==undefined){let i=+t.dataset.down;if(i<clips.length-1)[clips[i+1],clips[i]]=[clips[i],clips[i+1]]}showClips()});
+$('videos').addEventListener('change',async e=>{for(const file of Array.from(e.target.files||[])){const url=URL.createObjectURL(file);const v=document.createElement('video');v.preload='metadata';v.src=url;await new Promise(resolve=>{v.onloadedmetadata=resolve;v.onerror=resolve});const duration=Number.isFinite(v.duration)?v.duration:0;clips.push({file,duration,start:0,end:duration});URL.revokeObjectURL(url)}showClips();$('output').style.display='none';e.target.value=''});
+$('music').addEventListener('change',e=>{musicFile=e.target.files?.[0]||null;$('musicMeta').textContent=musicFile?musicFile.name+' · '+(musicFile.size/1048576).toFixed(1)+' MB':'未选择音乐'});
+$('volume').addEventListener('input',e=>$('volumeLabel').textContent=e.target.value+'%');
+$('tabFree').onclick=()=>{ $('freePanel').classList.remove('hidden');$('autoPanel').classList.add('hidden');$('tabFree').classList.add('active');$('tabAuto').classList.remove('active')};
+$('tabAuto').onclick=()=>{ $('autoPanel').classList.remove('hidden');$('freePanel').classList.add('hidden');$('tabAuto').classList.add('active');$('tabFree').classList.remove('active')};
+document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{const travel=b.dataset.template==='travel';$('autoTitle').value=travel?'我们的旅行日记':'小宝的成长故事';$('autoRatio').value='landscape';$('autoRes').value='720';$('tabFree').click();$('titleText').value=$('autoTitle').value;$('ratio').value=$('autoRatio').value;$('resolution').value=$('autoRes').value;say('模板已应用。添加素材后即可生成。')});
+$('goImport').onclick=()=>{$('titleText').value=$('autoTitle').value;$('ratio').value=$('autoRatio').value;$('resolution').value=$('autoRes').value;$('tabFree').click();$('videos').click()};
+$('load').onclick=async()=>{$('load').disabled=true;say('正在加载 FFmpeg 核心文件，请保持页面打开……');try{const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';ffmpeg.on('log',({message})=>{if(message.includes('Error'))say(message.slice(-200))});await ffmpeg.load({coreURL:base+'/ffmpeg-core.js',wasmURL:base+'/ffmpeg-core.wasm',classWorkerURL:new URL('./ffmpeg-worker/worker.js',window.location.href).href});loaded=true;$('load').textContent='✓ 引擎已加载';$('render').disabled=!clips.length;say('剪辑引擎已就绪。可以开始合成。')}catch(err){say('引擎加载失败：'+(err?.message||err)+'。检查网络后重试。');$('load').disabled=false}};
+function ratioArgs(){const h=Number($('resolution').value),r=$('ratio').value;const w=r==='portrait'?Math.round(h*9/16):r==='square'?h:h*16/9;return {w:Math.round(w/2)*2,h:Math.round(h/2)*2,filter:'scale='+Math.round(w/2)*2+':'+Math.round(h/2)*2+':force_original_aspect_ratio=decrease,pad='+Math.round(w/2)*2+':'+Math.round(h/2)*2+':(ow-iw)/2:(oh-ih)/2,setsar=1'} }
+async function makeTitleCard(text,w,h,index){const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#183c50');g.addColorStop(1,'#101827');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.fillStyle='#72ead7';ctx.fillRect(w*.12,h*.43,Math.min(w*.16,100),5);ctx.fillStyle='#f0f7ff';ctx.textAlign='center';ctx.textBaseline='middle';let size=Math.min(54,w*.075);ctx.font='700 '+size+'px system-ui';while(ctx.measureText(text).width>w*.78&&size>20){size-=2;ctx.font='700 '+size+'px system-ui'}ctx.fillText(text,w/2,h*.52);ctx.fillStyle='#a8bfd2';ctx.font='20px system-ui';ctx.fillText('FAMILY MOMENTS',w/2,h*.62);const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));await ffmpeg.writeFile('title_'+index+'.png',new Uint8Array(await blob.arrayBuffer()));}
+$('render').onclick=async()=>{if(!loaded||!clips.length)return;const cfg=ratioArgs();for(let i=0;i<clips.length;i++){const c=clips[i];if(!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start||c.end>c.duration+.1){say('第 '+(i+1)+' 段的保留时间不正确，请检查开始和结束秒数。');return}}
+$('render').disabled=true;$('load').disabled=true;progress(2);say('准备素材……');try{
+const list=[];for(let i=0;i<clips.length;i++){const c=clips[i],name=safeName(c.file,i);say('正在读取第 '+(i+1)+'/'+clips.length+' 段素材……');await ffmpeg.writeFile(name,new Uint8Array(await c.file.arrayBuffer()));const out='part_'+i+'.mp4';say('正在处理片段 '+(i+1)+'/'+clips.length+'……');await ffmpeg.exec(['-ss',String(c.start||0),'-i',name,'-t',String(c.end-c.start),'-map','0:v:0','-map','0:a?','-vf',cfg.filter,'-c:v','libx264','-preset','ultrafast','-crf','23','-c:a','aac','-ar','44100','-ac','2','-b:a','128k','-pix_fmt','yuv420p','-movflags','+faststart',out]);list.push(out);progress(10+Math.round(65*(i+1)/clips.length))}
+const title=$('titleText').value.trim();if(title){await makeTitleCard(title,cfg.w,cfg.h,0);await ffmpeg.exec(['-loop','1','-i','title_0.png','-f','lavfi','-i','anullsrc=channel_layout=stereo:sample_rate=44100','-t','2.5','-vf','format=yuv420p','-c:v','libx264','-preset','ultrafast','-c:a','aac','-shortest','title_card.mp4']);list.unshift('title_card.mp4')}
+let concat='';for(const f of list)concat+="file '"+f+"'\n";await ffmpeg.writeFile('concat.txt',new TextEncoder().encode(concat));say('正在拼接所有片段……');await ffmpeg.exec(['-f','concat','-safe','0','-i','concat.txt','-c','copy','joined.mp4']);progress(82);
+let finalInput='joined.mp4';if(musicFile){say('正在混合背景音乐……');const ext=(musicFile.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp3';await ffmpeg.writeFile('music.'+ext,new Uint8Array(await musicFile.arrayBuffer()));const vol=(Number($('volume').value)/100).toFixed(2);const args=['-i','joined.mp4','-stream_loop','-1','-i','music.'+ext];if($('originalAudio').value==='mute')args.push('-filter_complex','[1:a]volume='+vol+'[a]','-map','0:v:0','-map','[a]');else args.push('-filter_complex','[0:a]volume=1[a0];[1:a]volume='+vol+'[a1];[a0][a1]amix=inputs=2:duration=first:dropout_transition=2[a]','-map','0:v:0','-map','[a]');args.push('-c:v','copy','-c:a','aac','-shortest','mixed.mp4');try{await ffmpeg.exec(args);finalInput='mixed.mp4'}catch(err){say('背景音乐混合失败，改为导出无背景音乐版本……');finalInput='joined.mp4'}}
+const subtitle=$('subText').value.trim();if(subtitle){const srt='1\n00:00:02,000 --> 00:00:07,000\n'+subtitle.replace(/\n/g,' ')+'\n';await ffmpeg.writeFile('caption.srt',new TextEncoder().encode(srt));try{await ffmpeg.exec(['-i',finalInput,'-vf','subtitles=caption.srt','-c:v','libx264','-preset','ultrafast','-crf','23','-c:a','copy','captioned.mp4']);finalInput='captioned.mp4'}catch(e){say('当前核心不支持字幕滤镜，已跳过字幕，继续生成视频……')}}
+say('正在整理最终 MP4……');await ffmpeg.exec(['-i',finalInput,'-movflags','+faststart','-c','copy','family-film.mp4']);const data=await ffmpeg.readFile('family-film.mp4');if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));$('result').src=outURL;$('download').href=outURL;$('download').download='家庭视频-'+new Date().toISOString().slice(0,10)+'.mp4';$('output').style.display='block';progress(100);say('合成完成！可以预览并下载 MP4 成片。');
+}catch(err){say('合成失败：'+(err?.message||err)+'。建议减少素材数量、缩短片段或降低清晰度后重试。');progress(0)}finally{$('render').disabled=!clips.length;$('load').disabled=true;showClips()}};
 </script></body></html>
